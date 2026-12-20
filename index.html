@@ -378,11 +378,13 @@ async function renderPage() {
 
   const textContent = await page.getTextContent();
 
-  await pdfjsLib.renderTextLayer({
-    textContentSource: textContent,
-    container: textLayer,
-    viewport
-  }).promise;
+const textLayerTask = new pdfjsLib.TextLayer({
+  textContentSource: textContent,
+  container: textLayer,
+  viewport: viewport
+});
+
+await textLayerTask.render();
 
   drawCanvas.getContext("2d").setTransform(ratio, 0, 0, ratio, 0, 0);
 
