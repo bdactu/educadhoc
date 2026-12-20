@@ -1,0 +1,668 @@
+
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecteur de manuels numériques</title>
+<script>
+const ACCOUNTS = {
+  professeur: { username: "charlespoitout", password: "manuel.professeur", role: "prof" },
+  eleve: { username: "pierrickpoitout", password: "pierrick.manuelGitHub", role: "eleve" }
+};
+</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#eef1f6;color:#202b3c}
+button,input,textarea{font:inherit}
+button{border:0;border-radius:7px;padding:9px 12px;cursor:pointer;background:#e8edf5;color:#23344d}
+button:hover{filter:brightness(.96)}
+.primary{background:#2457a7;color:white}
+header{height:60px;background:#2457a7;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+header strong{font-size:17px}
+#login{max-width:420px;margin:65px auto;background:white;padding:28px;border-radius:14px;box-shadow:0 5px 25px #0001}
+#login h1{margin-top:0}
+.field{display:block;margin:16px 0}
+.field input{display:block;width:100%;padding:12px;border:1px solid #ccd4e0;border-radius:7px;margin-top:6px}
+#loginError{color:#c62828;font-size:13px}
+#app{display:none;height:calc(100vh - 60px);grid-template-columns:230px minmax(0,1fr) 260px}
+.sidebar,.rightbar{background:white;padding:15px;overflow:auto}
+.sidebar{border-right:1px solid #dce2eb}
+.rightbar{border-left:1px solid #dce2eb}
+.section{font-size:11px;font-weight:bold;color:#7a8799;letter-spacing:1px;margin:12px 0}
+.doc{width:100%;display:flex;gap:10px;text-align:left;margin:6px 0;background:white;border:1px solid transparent}
+.doc.active,.doc:hover{background:#edf3fc;border-color:#c9d9f0}
+.doc span{font-size:21px}
+.doc strong{display:block}
+.doc small{color:#78869a}
+.main{min-width:0;display:flex;flex-direction:column}
+.toolbar{background:white;padding:9px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #dce2eb}
+.toolbar .grow{flex:1}
+#pageNumber{width:58px;padding:7px;border:1px solid #ccd4e0;border-radius:6px}
+#zoomLabel{font-size:12px;min-width:42px;text-align:center}
+#reader{flex:1;overflow:auto;padding:20px;display:flex;justify-content:center;align-items:flex-start}
+#pageContainer{position:relative;background:white;box-shadow:0 3px 15px #0002;line-height:0}
+#pdfCanvas{display:block}
+#textLayer{position:absolute;inset:0;overflow:hidden;opacity:1;line-height:1;user-select:text}
+#textLayer span{position:absolute;white-space:pre;transform-origin:0 0;color:transparent;cursor:text}
+#textLayer span::selection{background:#4b91ff66}
+#overlay{position:absolute;inset:0;pointer-events:none}
+.highlight{position:absolute;background:#ffe45c88;pointer-events:none}
+#drawCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;touch-action:none}
+#drawCanvas.drawing{pointer-events:auto;cursor:crosshair}
+#outline{padding-left:17px;font-size:13px}
+#outline button{display:block;background:transparent;text-align:left;padding:5px 2px;color:#2457a7}
+#outline button:hover{text-decoration:underline}
+textarea{width:100%;min-height:100px;border:1px solid #ccd4e0;border-radius:7px;padding:10px;resize:vertical}
+.annotation{background:#f5f7fa;border:1px solid #e1e6ee;border-radius:8px;padding:9px;margin:8px 0;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.annotation small{display:block;color:#78869a;margin-top:5px}
+.annotation button{padding:4px 7px;margin-top:6px;font-size:11px}
+.muted{font-size:12px;color:#7a8799;line-height:1.5}
+#status{font-size:12px;color:#65748a}
+.hidden{display:none!important}
+@media(max-width:900px){
+#app{grid-template-columns:190px minmax(0,1fr)}
+.rightbar{display:none}
+}
+@media(max-width:600px){
+#app{display:none;height:auto;min-height:calc(100vh - 60px);grid-template-columns:1fr}
+.sidebar{max-height:180px}
+.main{min-height:650px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <strong>📘 MANUELS NUMÉRIQUES</strong>
+  <div id="userArea" class="hidden">
+    <span id="userLabel"></span>
+    <button id="logout">Déconnexion</button>
+  </div>
+</header>
+
+<section id="login">
+  <h1>Connexion</h1>
+  <p class="muted">Connecte-toi pour accéder à tes manuels.</p>
+  <form id="loginForm">
+    <label class="field">Identifiant
+      <input id="username" autocomplete="username" required>
+    </label>
+    <label class="field">Mot de passe
+      <input id="password" type="password" autocomplete="current-password" required>
+    </label>
+    <button class="primary" style="width:100%">Se connecter</button>
+  </form>
+  <p id="loginError"></p>
+  <p class="muted">Les comptes sont configurés dans le début du fichier HTML.</p>
+</section>
+
+<section id="app">
+  <aside class="sidebar">
+    <div class="section">MES MANUELS</div>
+    <button class="doc active" id="studentDoc">
+      <span>📘</span><div><strong>Manuel Élève</strong><small>Accès élève et professeur</small></div>
+    </button>
+    <button class="doc" id="teacherDoc">
+      <span>📗</span><div><strong>Manuel Enseignant</strong><small>Réservé au professeur</small></div>
+    </button>
+
+    <div class="section">SOMMAIRE</div>
+    <div id="outline" class="muted">Chargement du sommaire…</div>
+
+    <div class="section">ANNOTATIONS</div>
+    <button id="exportNotes" style="width:100%">⬇ Exporter les annotations</button>
+  </aside>
+
+  <main class="main">
+    <div class="toolbar">
+      <button id="previous">◀</button>
+      <input id="pageNumber" type="number" min="1" value="1">
+      <span id="pageCount">/ …</span>
+      <button id="next">▶</button>
+      <span class="grow"></span>
+      <button id="zoomOut">−</button>
+      <span id="zoomLabel">100%</span>
+      <button id="zoomIn">＋</button>
+      <button id="highlight">🟨 Surligner</button>
+      <button id="draw">✏️ Dessiner</button>
+      <button id="eraser">Gomme</button>
+      <button id="bookmark">🔖 Signet</button>
+    </div>
+
+    <div id="reader">
+      <p id="status">Connecte-toi pour ouvrir un manuel.</p>
+    </div>
+  </main>
+
+  <aside class="rightbar">
+    <div class="section">NOTES DE LA PAGE</div>
+    <p id="pageLabel" class="muted">Page 1</p>
+    <textarea id="noteText" placeholder="Écris une remarque ou une question…"></textarea>
+    <button id="addNote" class="primary" style="width:100%;margin-top:8px">Ajouter une note</button>
+    <div class="section">ANNOTATIONS ENREGISTRÉES</div>
+    <div id="annotations"></div>
+  </aside>
+</section>
+
+<script type="module">
+import * as pdfjsLib from
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs";
+
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
+
+const $ = id => document.getElementById(id);
+
+const DOCUMENTS = {
+  student: {
+    title: "Manuel Élève",
+    url: "docs/manuel-eleve.pdf"
+  },
+  teacher: {
+    title: "Manuel Enseignant",
+    url: "docs/manuel-enseignant.pdf"
+  }
+};
+
+let currentUser = null;
+let currentDoc = "student";
+let pdfDocument = null;
+let currentPage = 1;
+let zoom = 1;
+let drawing = false;
+let currentStrokes = [];
+let activeStroke = null;
+
+const storageKey = () =>
+  "lecteur_annotations_" + currentUser.username;
+
+function loadAnnotations() {
+  try {
+    return JSON.parse(localStorage.getItem(storageKey()) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function saveAnnotations(data) {
+  localStorage.setItem(storageKey(), JSON.stringify(data));
+}
+
+function pageKey() {
+  return currentDoc + "_" + currentPage;
+}
+
+function getPageData() {
+  const data = loadAnnotations();
+  return data[pageKey()] || { notes: [], highlights: [], strokes: [], bookmarks: [] };
+}
+
+function updatePageData(callback) {
+  const data = loadAnnotations();
+  const key = pageKey();
+  data[key] ||= { notes: [], highlights: [], strokes: [], bookmarks: [] };
+  callback(data[key]);
+  saveAnnotations(data);
+}
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const username = $("username").value.trim();
+  const password = $("password").value;
+
+  const account = Object.values(ACCOUNTS).find(
+    item => item.username === username && item.password === password
+  );
+
+  if (!account) {
+    $("loginError").textContent = "Identifiant ou mot de passe incorrect.";
+    return;
+  }
+
+  currentUser = account;
+  $("login").style.display = "none";
+  $("app").style.display = "grid";
+  $("userArea").classList.remove("hidden");
+  $("userLabel").textContent =
+    account.role === "prof" ? "Espace professeur" : "Espace élève";
+
+  $("teacherDoc").classList.toggle("hidden", account.role !== "prof");
+
+  currentDoc = "student";
+  currentPage = 1;
+  await openDocument();
+});
+
+$("logout").onclick = () => {
+  currentUser = null;
+  pdfDocument = null;
+  $("app").style.display = "none";
+  $("login").style.display = "block";
+  $("userArea").classList.add("hidden");
+  $("password").value = "";
+  $("reader").innerHTML = '<p id="status">Connecte-toi pour ouvrir un manuel.</p>';
+};
+
+$("studentDoc").onclick = async () => {
+  currentDoc = "student";
+  currentPage = 1;
+  await openDocument();
+};
+
+$("teacherDoc").onclick = async () => {
+  if (currentUser?.role !== "prof") return;
+  currentDoc = "teacher";
+  currentPage = 1;
+  await openDocument();
+};
+
+async function openDocument() {
+  $("studentDoc").classList.toggle("active", currentDoc === "student");
+  $("teacherDoc").classList.toggle("active", currentDoc === "teacher");
+
+  $("reader").innerHTML = "<p id='status'>Ouverture du PDF…</p>";
+
+  try {
+    const response = await fetch(DOCUMENTS[currentDoc].url);
+    if (!response.ok) throw new Error("PDF introuvable");
+
+    const bytes = await response.arrayBuffer();
+    pdfDocument = await pdfjsLib.getDocument({ data: bytes }).promise;
+
+    $("pageCount").textContent = "/ " + pdfDocument.numPages;
+    currentPage = 1;
+
+    await buildOutline();
+    await renderPage();
+  } catch (error) {
+    $("reader").innerHTML =
+      "<p class='muted'>Impossible de charger ce PDF. Vérifie que le fichier est bien placé dans le dossier docs du dépôt GitHub.</p>";
+    console.error(error);
+  }
+}
+
+async function buildOutline() {
+  const outline = await pdfDocument.getOutline();
+  const container = $("outline");
+  container.innerHTML = "";
+
+  if (!outline || !outline.length) {
+    container.textContent = "Aucun sommaire disponible dans ce PDF.";
+    return;
+  }
+
+  async function addItems(items, parent) {
+    for (const item of items) {
+      const button = document.createElement("button");
+      button.textContent = item.title || "Section";
+      parent.appendChild(button);
+
+      button.onclick = async () => {
+        if (item.dest) {
+          const destination = typeof item.dest === "string"
+            ? await pdfDocument.getDestination(item.dest)
+            : item.dest;
+
+          if (destination) {
+            const pageIndex = await pdfDocument.getPageIndex(destination[0]);
+            currentPage = pageIndex + 1;
+            await renderPage();
+          }
+        }
+      };
+
+      if (item.items?.length) {
+        const sub = document.createElement("div");
+        sub.style.paddingLeft = "12px";
+        parent.appendChild(sub);
+        await addItems(item.items, sub);
+      }
+    }
+  }
+
+  await addItems(outline, container);
+}
+
+async function renderPage() {
+  if (!pdfDocument) return;
+
+  currentPage = Math.max(1, Math.min(pdfDocument.numPages, currentPage));
+  $("pageNumber").value = currentPage;
+  $("pageLabel").textContent =
+    DOCUMENTS[currentDoc].title + " · Page " + currentPage;
+
+  const page = await pdfDocument.getPage(currentPage);
+  const viewport = page.getViewport({ scale: zoom });
+
+  const container = document.createElement("div");
+  container.id = "pageContainer";
+  container.style.width = viewport.width + "px";
+  container.style.height = viewport.height + "px";
+
+  const canvas = document.createElement("canvas");
+  canvas.id = "pdfCanvas";
+  const context = canvas.getContext("2d");
+  const ratio = window.devicePixelRatio || 1;
+
+  canvas.width = viewport.width * ratio;
+  canvas.height = viewport.height * ratio;
+  canvas.style.width = viewport.width + "px";
+  canvas.style.height = viewport.height + "px";
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+  const textLayer = document.createElement("div");
+  textLayer.id = "textLayer";
+  textLayer.style.width = viewport.width + "px";
+  textLayer.style.height = viewport.height + "px";
+
+  const overlay = document.createElement("div");
+  overlay.id = "overlay";
+
+  const drawCanvas = document.createElement("canvas");
+  drawCanvas.id = "drawCanvas";
+  drawCanvas.width = viewport.width * ratio;
+  drawCanvas.height = viewport.height * ratio;
+  drawCanvas.style.width = viewport.width + "px";
+  drawCanvas.style.height = viewport.height + "px";
+
+  container.append(canvas, textLayer, overlay, drawCanvas);
+  $("reader").innerHTML = "";
+  $("reader").appendChild(container);
+
+  await page.render({
+    canvasContext: context,
+    viewport
+  }).promise;
+
+  const textContent = await page.getTextContent();
+
+  await pdfjsLib.renderTextLayer({
+    textContentSource: textContent,
+    container: textLayer,
+    viewport
+  }).promise;
+
+  drawCanvas.getContext("2d").setTransform(ratio, 0, 0, ratio, 0, 0);
+
+  restoreHighlights(overlay, viewport);
+  restoreStrokes(drawCanvas, ratio);
+
+  setupDrawing(drawCanvas, ratio);
+  $("zoomLabel").textContent = Math.round(zoom * 100) + "%";
+
+  renderAnnotations();
+}
+
+function restoreHighlights(overlay, viewport) {
+  const data = getPageData();
+
+  for (const item of data.highlights) {
+    const mark = document.createElement("div");
+    mark.className = "highlight";
+    mark.style.left = item.x * viewport.width + "px";
+    mark.style.top = item.y * viewport.height + "px";
+    mark.style.width = item.w * viewport.width + "px";
+    mark.style.height = item.h * viewport.height + "px";
+    overlay.appendChild(mark);
+  }
+}
+
+$("highlight").onclick = () => {
+  const selection = window.getSelection();
+
+  if (!selection || selection.isCollapsed) {
+    alert("Sélectionne d'abord un passage du texte dans le PDF.");
+    return;
+  }
+
+  const container = $("pageContainer");
+  const bounds = container.getBoundingClientRect();
+  const range = selection.getRangeAt(0);
+  const rectangles = [...range.getClientRects()];
+
+  const marks = rectangles.map(rect => ({
+    x: (rect.left - bounds.left) / bounds.width,
+    y: (rect.top - bounds.top) / bounds.height,
+    w: rect.width / bounds.width,
+    h: rect.height / bounds.height
+  })).filter(item => item.w > 0 && item.h > 0);
+
+  if (!marks.length) return;
+
+  updatePageData(data => data.highlights.push(...marks));
+  selection.removeAllRanges();
+  renderPage();
+};
+
+function setupDrawing(canvas, ratio) {
+  const ctx = canvas.getContext("2d");
+
+  canvas.onpointerdown = event => {
+    if (!drawing) return;
+
+    canvas.setPointerCapture(event.pointerId);
+
+    const rect = canvas.getBoundingClientRect();
+    activeStroke = {
+      points: [{
+        x: (event.clientX - rect.left) / rect.width,
+        y: (event.clientY - rect.top) / rect.height
+      }]
+    };
+
+    currentStrokes.push(activeStroke);
+  };
+
+  canvas.onpointermove = event => {
+    if (!drawing || !activeStroke) return;
+
+    const rect = canvas.getBoundingClientRect();
+    activeStroke.points.push({
+      x: (event.clientX - rect.left) / rect.width,
+      y: (event.clientY - rect.top) / rect.height
+    });
+
+    drawAll(ctx, canvas);
+  };
+
+  canvas.onpointerup = () => {
+    if (!activeStroke) return;
+
+    updatePageData(data => data.strokes = currentStrokes);
+    activeStroke = null;
+  };
+
+  canvas.onpointercancel = canvas.onpointerup;
+}
+
+function drawAll(ctx, canvas) {
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
+  ctx.strokeStyle = "#e12c2c";
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  for (const stroke of currentStrokes) {
+    if (!stroke.points.length) continue;
+
+    ctx.beginPath();
+    ctx.moveTo(stroke.points[0].x * width, stroke.points[0].y * height);
+
+    for (const point of stroke.points.slice(1)) {
+      ctx.lineTo(point.x * width, point.y * height);
+    }
+
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+function restoreStrokes(canvas) {
+  const data = getPageData();
+  currentStrokes = data.strokes || [];
+  drawAll(canvas.getContext("2d"), canvas);
+}
+
+$("draw").onclick = () => {
+  drawing = !drawing;
+  const canvas = $("drawCanvas");
+  canvas.classList.toggle("drawing", drawing);
+  canvas.style.pointerEvents = drawing ? "auto" : "none";
+  $("draw").classList.toggle("primary", drawing);
+};
+
+$("eraser").onclick = () => {
+  currentStrokes = [];
+  updatePageData(data => data.strokes = []);
+  const canvas = $("drawCanvas");
+  if (canvas) drawAll(canvas.getContext("2d"), canvas);
+};
+
+$("addNote").onclick = () => {
+  const text = $("noteText").value.trim();
+  if (!text) return;
+
+  updatePageData(data => data.notes.push({
+    text,
+    date: new Date().toLocaleString("fr-FR")
+  }));
+
+  $("noteText").value = "";
+  renderAnnotations();
+};
+
+$("bookmark").onclick = () => {
+  updatePageData(data => {
+    if (!data.bookmarks.includes(currentPage)) {
+      data.bookmarks.push(currentPage);
+    }
+  });
+
+  renderAnnotations();
+};
+
+function renderAnnotations() {
+  const data = getPageData();
+  const container = $("annotations");
+  container.innerHTML = "";
+
+  const items = [
+    ...data.notes.map((item, index) => ({
+      type: "Note",
+      text: item.text,
+      date: item.date,
+      index
+    })),
+    ...data.bookmarks.map(page => ({
+      type: "Signet",
+      text: "Page " + page,
+      date: "",
+      page
+    }))
+  ];
+
+  if (!items.length && !data.highlights.length && !data.strokes.length) {
+    container.textContent = "Aucune annotation sur cette page.";
+    container.className = "muted";
+    return;
+  }
+
+  container.className = "";
+
+  for (const item of items) {
+    const box = document.createElement("div");
+    box.className = "annotation";
+
+    const title = document.createElement("strong");
+    title.textContent = item.type;
+
+    const text = document.createElement("div");
+    text.textContent = item.text;
+
+    const date = document.createElement("small");
+    date.textContent = item.date || "";
+
+    box.append(title, text, date);
+
+    if (item.type === "Note") {
+      const remove = document.createElement("button");
+      remove.textContent = "Supprimer";
+      remove.onclick = () => {
+        updatePageData(data => data.notes.splice(item.index, 1));
+        renderAnnotations();
+      };
+      box.appendChild(remove);
+    }
+
+    container.appendChild(box);
+  }
+
+  if (data.highlights.length) {
+    const info = document.createElement("p");
+    info.className = "muted";
+    info.textContent = "🟨 " + data.highlights.length + " zone(s) surlignée(s)";
+    container.appendChild(info);
+  }
+
+  if (data.strokes.length) {
+    const info = document.createElement("p");
+    info.className = "muted";
+    info.textContent = "✏️ Dessins enregistrés sur cette page";
+    container.appendChild(info);
+  }
+}
+
+$("previous").onclick = async () => {
+  if (currentPage > 1) {
+    currentPage--;
+    await renderPage();
+  }
+};
+
+$("next").onclick = async () => {
+  if (pdfDocument && currentPage < pdfDocument.numPages) {
+    currentPage++;
+    await renderPage();
+  }
+};
+
+$("pageNumber").onchange = async () => {
+  if (!pdfDocument) return;
+  currentPage = Number($("pageNumber").value) || 1;
+  await renderPage();
+};
+
+$("zoomIn").onclick = async () => {
+  zoom = Math.min(2.5, zoom + 0.1);
+  await renderPage();
+};
+
+$("zoomOut").onclick = async () => {
+  zoom = Math.max(0.5, zoom - 0.1);
+  await renderPage();
+};
+
+$("exportNotes").onclick = () => {
+  const blob = new Blob(
+    [JSON.stringify(loadAnnotations(), null, 2)],
+    { type: "application/json" }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "mes-annotations.json";
+  link.click();
+  URL.revokeObjectURL(url);
+};
+</script>
+</body>
+</html>
