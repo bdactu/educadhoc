@@ -6,8 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lecteur de manuels</title>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs" type="module"></script>
-
 <style>
 :root {
   --primary:#3157a4;
@@ -20,19 +18,13 @@
 }
 *{box-sizing:border-box}
 body{
-  margin:0;
-  font-family:Arial,Helvetica,sans-serif;
-  background:var(--background);
-  color:var(--text);
+  margin:0;font-family:Arial,Helvetica,sans-serif;
+  background:var(--background);color:var(--text)
 }
-button,input,textarea{font:inherit}
+button,input,textarea,select{font:inherit}
 button{
-  cursor:pointer;
-  border:0;
-  border-radius:8px;
-  padding:10px 14px;
-  background:#e9edf5;
-  color:var(--text);
+  cursor:pointer;border:0;border-radius:8px;
+  padding:10px 14px;background:#e9edf5;color:var(--text)
 }
 button:hover{filter:brightness(.96)}
 button.primary{background:var(--primary);color:white}
@@ -41,188 +33,172 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .hidden{display:none!important}
 .muted{color:var(--muted)}
 .small{font-size:12px}
+
 #loginScreen{
-  min-height:100vh;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
+  min-height:100vh;display:flex;align-items:center;
+  justify-content:center;padding:20px
 }
 .login-card{
-  width:min(420px,100%);
-  background:white;
-  border-radius:18px;
-  padding:32px;
-  box-shadow:0 12px 45px #182b5015;
+  width:min(420px,100%);background:white;
+  border-radius:18px;padding:32px;
+  box-shadow:0 12px 45px #182b5015
 }
 .logo{
-  width:54px;height:54px;
-  border-radius:15px;
-  background:var(--primary);
-  color:white;
-  display:grid;place-items:center;
-  font-size:25px;font-weight:bold;
-  margin-bottom:18px;
+  width:54px;height:54px;border-radius:15px;
+  background:var(--primary);color:white;
+  display:grid;place-items:center;font-size:25px;
+  font-weight:bold;margin-bottom:18px
 }
 .login-card h1{margin:0 0 8px}
 .field{margin:17px 0}
 .field label{display:block;font-weight:600;margin-bottom:7px}
 .field input{
-  width:100%;
-  padding:13px;
-  border:1px solid var(--border);
-  border-radius:8px;
+  width:100%;padding:13px;border:1px solid var(--border);
+  border-radius:8px
 }
 .login-card button{width:100%;margin-top:8px}
 #errorLogin{color:#bd3030;font-size:13px;margin-top:12px}
+
 #app{min-height:100vh}
 .topbar{
-  height:62px;
-  background:white;
-  border-bottom:1px solid var(--border);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:0 20px;
-  gap:15px;
-  position:sticky;
-  top:0;
-  z-index:20;
+  min-height:62px;background:white;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 20px;gap:15px;position:sticky;top:0;z-index:20
 }
 .brand{display:flex;align-items:center;gap:10px;font-weight:bold}
 .brand-icon{
   width:35px;height:35px;border-radius:10px;
-  display:grid;place-items:center;
-  color:white;background:var(--primary);
+  display:grid;place-items:center;color:white;background:var(--primary)
 }
-.top-actions{display:flex;align-items:center;gap:8px}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .user-label{
-  background:#f0f3f9;
-  border-radius:20px;
-  padding:8px 12px;
-  font-size:13px;
+  background:#f0f3f9;border-radius:20px;
+  padding:8px 12px;font-size:13px
 }
 .main{padding:25px;max-width:1500px;margin:auto}
 .welcome{margin-bottom:22px}
 .welcome h1{margin:0 0 7px;font-size:26px}
 .library{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
-  gap:17px;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:17px
 }
 .book-card{
   background:white;border:1px solid var(--border);
-  border-radius:14px;padding:20px;
-  min-height:185px;display:flex;flex-direction:column;
+  border-radius:14px;padding:20px;min-height:185px;
+  display:flex;flex-direction:column
 }
 .book-icon{
   font-size:32px;width:55px;height:55px;
-  display:grid;place-items:center;
-  background:#edf2ff;border-radius:13px;
-  margin-bottom:15px;
+  display:grid;place-items:center;background:#edf2ff;
+  border-radius:13px;margin-bottom:15px
 }
 .book-card h3{margin:0 0 7px}
 .book-card p{color:var(--muted);font-size:13px;flex:1}
 .book-card button{align-self:flex-start}
 .consult-card{border:2px solid #d6e1ff}
+.consult-selector{
+  margin:0 0 20px;background:white;padding:16px;
+  border:1px solid var(--border);border-radius:12px
+}
+.consult-selector select{
+  display:block;width:100%;max-width:420px;margin-top:8px;
+  padding:11px;border:1px solid var(--border);border-radius:8px
+}
+
 #readerScreen{display:none}
 .reader-layout{
-  display:grid;
-  grid-template-columns:250px minmax(0,1fr);
-  min-height:calc(100vh - 62px);
+  display:grid;grid-template-columns:250px minmax(0,1fr);
+  min-height:calc(100vh - 62px)
 }
 .sidebar{
   background:white;border-right:1px solid var(--border);
-  padding:17px;overflow:auto;
+  padding:17px;overflow:auto
 }
 .sidebar h3{font-size:15px;margin:5px 0 15px}
 .sidebar button{width:100%;text-align:left;margin-bottom:7px}
 .sidebar .active{background:#e8efff;color:var(--primary);font-weight:bold}
-.sidebar-section{border-top:1px solid var(--border);padding-top:15px;margin-top:15px}
+.sidebar-section{
+  border-top:1px solid var(--border);
+  padding-top:15px;margin-top:15px
+}
 #outlineList{font-size:13px}
 .outline-item{
-  display:block;width:100%;text-align:left;
-  padding:8px 9px;margin:2px 0;
-  background:transparent;border-radius:6px;
-  font-size:13px;line-height:1.35;
+  display:block;width:100%;text-align:left;padding:8px 9px;
+  margin:2px 0;background:transparent;border-radius:6px;
+  font-size:13px;line-height:1.35
 }
 .outline-item:hover{background:#f0f3f9}
 .reader-main{min-width:0;display:flex;flex-direction:column}
 .reader-toolbar{
   background:white;border-bottom:1px solid var(--border);
   padding:10px 14px;display:flex;align-items:center;
-  gap:7px;flex-wrap:wrap;
+  gap:7px;flex-wrap:wrap
 }
 .reader-toolbar button{padding:9px 11px;font-size:13px}
 .toolbar-spacer{flex:1}
 .page-input{
   width:55px;padding:8px;border:1px solid var(--border);
-  border-radius:7px;text-align:center;
+  border-radius:7px;text-align:center
 }
 #pageStatus{font-size:13px;color:var(--muted)}
 #documentTitle{font-weight:bold;margin-right:8px}
 #readerArea{
   flex:1;overflow:auto;padding:28px 15px;
-  display:flex;justify-content:center;align-items:flex-start;
+  display:flex;justify-content:center;align-items:flex-start
 }
 #pageContainer{
   position:relative;background:white;
-  box-shadow:0 4px 22px #17233c20;
-  max-width:100%;
+  box-shadow:0 4px 22px #17233c20;max-width:100%
 }
 #pdfCanvas{display:block;max-width:100%}
 #textLayer{
   position:absolute;inset:0;overflow:hidden;
-  line-height:1;opacity:1;
-  transform-origin:0 0;
-  user-select:text;
+  line-height:1;opacity:1;transform-origin:0 0;user-select:text
 }
 #textLayer span{
-  position:absolute;white-space:pre;
-  color:transparent;
-  transform-origin:0 0;
-  cursor:text;
+  position:absolute;white-space:pre;color:transparent;
+  transform-origin:0 0;cursor:text
 }
 #textLayer ::selection{background:#ffdf65aa}
 #drawCanvas{
   position:absolute;inset:0;width:100%;height:100%;
-  touch-action:none;
+  touch-action:none;pointer-events:none
 }
 #drawCanvas.eraser{cursor:crosshair}
-#readerMessage{
-  text-align:center;color:var(--muted);
-  padding:25px;
-}
+#readerMessage{text-align:center;color:var(--muted);padding:25px}
+
 #notesPanel{
   position:fixed;right:18px;top:80px;
-  width:min(350px,calc(100vw - 36px));
-  background:white;border:1px solid var(--border);
+  width:min(350px,calc(100vw - 36px));max-height:80vh;
+  overflow:auto;background:white;border:1px solid var(--border);
   box-shadow:0 10px 40px #0002;border-radius:13px;
-  padding:17px;z-index:40;
+  padding:17px;z-index:40
 }
 #notesPanel textarea{
   width:100%;height:110px;resize:vertical;
   border:1px solid var(--border);border-radius:8px;
-  padding:10px;margin:10px 0;
+  padding:10px;margin:10px 0
 }
 .note-item{
-  border-top:1px solid var(--border);
-  padding:10px 0;font-size:13px;
-  white-space:pre-wrap;
+  border-top:1px solid var(--border);padding:10px 0;
+  font-size:13px;white-space:pre-wrap
+}
+.readonly-info{
+  background:#eef3ff;border-radius:8px;
+  padding:10px;font-size:12px;margin:10px 0
 }
 #notice{
-  position:fixed;bottom:18px;left:50%;
-  transform:translateX(-50%);
+  position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
   background:#202638;color:white;padding:11px 16px;
-  border-radius:9px;font-size:13px;z-index:60;
-  display:none;
+  border-radius:9px;font-size:13px;z-index:60;display:none;
+  max-width:90vw;text-align:center
 }
 @media(max-width:750px){
   .reader-layout{grid-template-columns:1fr}
   .sidebar{border-right:0;border-bottom:1px solid var(--border)}
   .sidebar-section{display:none}
   .main{padding:16px}
-  .topbar{padding:0 10px}
+  .topbar{padding:10px}
   .user-label{display:none}
   #readerArea{padding:15px 5px}
 }
@@ -231,7 +207,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 <body>
 
-<!-- CONNEXION -->
 <section id="loginScreen">
   <div class="login-card">
     <div class="logo">M</div>
@@ -254,7 +229,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
   </div>
 </section>
 
-<!-- APPLICATION -->
 <section id="app" class="hidden">
   <header class="topbar">
     <div class="brand">
@@ -263,12 +237,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
     </div>
     <div class="top-actions">
       <span id="modeLabel" class="user-label"></span>
-      <button id="backToTeacher" class="hidden">← Retour professeur</button>
+      <button id="backToLibrary" class="hidden">← Bibliothèque</button>
       <button id="logoutButton">Déconnexion</button>
     </div>
   </header>
 
-  <!-- BIBLIOTHÈQUE -->
   <main id="libraryScreen" class="main">
     <div class="welcome">
       <h1 id="welcomeTitle">Bienvenue</h1>
@@ -277,36 +250,22 @@ button:disabled{opacity:.45;cursor:not-allowed}
       </p>
     </div>
 
-    <div class="library" id="bookLibrary">
-      <article class="book-card">
-        <div class="book-icon">📘</div>
-        <h3>Manuel Élève</h3>
-        <p>Consulter le manuel destiné aux élèves.</p>
-        <button class="primary" id="openStudent">Ouvrir le manuel</button>
-      </article>
-
-      <article class="book-card" id="teacherBookCard">
-        <div class="book-icon">📗</div>
-        <h3>Manuel Enseignant</h3>
-        <p>Consulter le manuel réservé au professeur.</p>
-        <button class="primary" id="openTeacher">Ouvrir le manuel</button>
-      </article>
-
-      <article class="book-card consult-card hidden" id="consultCard">
-        <div class="book-icon">👀</div>
-        <h3>Consultation</h3>
-        <p>
-          Ouvrir une vue élève en lecture seule, sans saisir
-          les identifiants de l'élève.
-        </p>
-        <button class="primary" id="startConsultation">
-          Accéder à la consultation
-        </button>
-      </article>
+    <div id="consultSelectorBox" class="consult-selector hidden">
+      <strong>Consultation des annotations des élèves</strong>
+      <p class="muted small">
+        Choisissez un élève pour consulter ses annotations enregistrées
+        sur cet appareil.
+      </p>
+      <label for="consultStudentSelect">Élève à consulter</label>
+      <select id="consultStudentSelect"></select>
+      <button class="primary" id="enterConsultation" style="margin-top:12px">
+        Ouvrir la consultation
+      </button>
     </div>
+
+    <div class="library" id="bookLibrary"></div>
   </main>
 
-  <!-- LECTEUR -->
   <section id="readerScreen">
     <div class="reader-layout">
       <aside class="sidebar">
@@ -332,20 +291,18 @@ button:disabled{opacity:.45;cursor:not-allowed}
         <div class="reader-toolbar">
           <span id="documentTitle">Manuel</span>
           <div class="toolbar-spacer"></div>
-
           <button id="previousPage">←</button>
-          <input id="pageNumber" class="page-input" type="number" min="1" value="1">
+          <input id="pageNumber" class="page-input"
+            type="number" min="1" value="1">
           <span id="pageStatus">/ 0</span>
           <button id="nextPage">→</button>
-
           <button id="zoomOut">−</button>
           <span id="zoomLabel" class="small">100%</span>
           <button id="zoomIn">+</button>
-
           <button id="fullscreenButton">⛶ Plein écran</button>
         </div>
 
-        <div class="reader-toolbar">
+        <div class="reader-toolbar" id="annotationToolbar">
           <button id="drawButton">✏️ Dessiner</button>
           <button id="eraserButton">⌫ Gomme</button>
           <button id="clearDrawingButton">Effacer les traits</button>
@@ -366,7 +323,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
   </section>
 </section>
 
-<!-- PANNEAU DES NOTES -->
 <div id="notesPanel" class="hidden">
   <div style="display:flex;justify-content:space-between;align-items:center">
     <strong id="notesTitle">Mes notes</strong>
@@ -387,43 +343,98 @@ pdfjsLib.GlobalWorkerOptions.workerSrc =
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
 
 /* =====================================================
-   CONFIGURATION
-   Modifie les deux mots de passe ci-dessous.
+   COMPTES
    ===================================================== */
 
-const ACCOUNTS = {
-  professeur: {
-    username: "charlespoitout",
-    password: "manuel.professeur",
-    role: "prof"
-  },
-  eleve: {
-    username: "pierrickpoitout",
-    password: "pierrick.manuelGitHub",
-    role: "eleve"
-  }
-};
+/*
+  IMPORTANT :
+  Les comptes présents dans ce fichier sont des comptes de démonstration.
+  Les identifiants et mots de passe sont visibles dans le code public.
+  Ne pas utiliser de vrais mots de passe personnels ici.
+*/
 
-const DOCUMENTS = {
-  student: {
-    title: "Manuel Élève",
-    url: "docs/manuel-eleve.pdf"
+const ACCOUNTS = {
+  Papa: {
+    id:"Papa",
+    name:"Charles POITOUT",
+    username:"charlespoitout",
+    password:"manuel.professeur",
+    role:"prof",
+    allowedDocs:["student","teacher","mathStudent","mathTeacher"]
   },
-  teacher: {
-    title: "Manuel Enseignant",
-    url: "docs/manuel-enseignant.pdf"
+
+  Pierrick: {
+    id:"Pierrick",
+    name:"Pierrick POITOUT",
+    username:"pierrickpoitout",
+    password:"pierrick.manuelGitHub",
+    role:"eleve",
+    allowedDocs:["student"]
+  },
+
+  Maman: {
+    id:"Manan",
+    name:"Gaëlle OUDIN",
+    username:"gaelleoudin",
+    password:"gaelle.manuel",
+    role:"prof",
+    allowedDocs:["student","teacher","mathStudent","mathTeacher"]
+  },
+
+  Camille: {
+    id:"Camille",
+    name:"Camille POITOUT",
+    username:"camillepoitout",
+    password:"onepiece.love",
+    role:"eleve",
+    allowedDocs:["mathStudent"]
   }
 };
 
 /* =====================================================
-   ÉTAT DE L'APPLICATION
+   DOCUMENTS
+   ===================================================== */
+
+const DOCUMENTS = {
+  student: {
+    title:"Manuel HTML GitHub — Élève",
+    description:"Manuel de cours destiné à l'élève.",
+    icon:"📘",
+    url:"docs/manuel-eleve.pdf"
+  },
+
+  teacher: {
+    title:"Manuel HTML GitHub — Professeur",
+    description:"Manuel enseignant et ressources pédagogiques.",
+    icon:"📗",
+    url:"docs/manuel-enseignant.pdf"
+  },
+
+  mathStudent: {
+    title:"Mathématiques One Piece — Élève",
+    description:"Manuel de mathématiques du cycle 3 : CM1, CM2 et 6e.",
+    icon:"🏴‍☠️",
+    url:"docs/maths-one-piece-eleve.pdf"
+  },
+
+  mathTeacher: {
+    title:"Mathématiques One Piece — Professeur",
+    description:"Manuel professeur avec corrigés et explications.",
+    icon:"🧭",
+    url:"docs/maths-one-piece-professeur.pdf"
+  }
+};
+
+/* =====================================================
+   ÉTAT
    ===================================================== */
 
 const $ = id => document.getElementById(id);
 
 let account = null;
 let viewMode = "normal";
-let currentDoc = "student";
+let consultationTarget = null;
+let currentDoc = null;
 let pdfDocument = null;
 let currentPage = 1;
 let zoom = 1;
@@ -438,9 +449,27 @@ const pdfContext = pdfCanvas.getContext("2d");
 const drawCanvas = $("drawCanvas");
 const drawContext = drawCanvas.getContext("2d");
 
+const students = Object.values(ACCOUNTS).filter(a => a.role === "eleve");
+
+/* =====================================================
+   STOCKAGE DES ANNOTATIONS
+   ===================================================== */
+
+/*
+  Chaque élève possède son propre espace de stockage.
+  En consultation, le professeur lit l'espace de l'élève sélectionné.
+*/
+
+function storageIdentity() {
+  if (viewMode === "consultation" && consultationTarget) {
+    return consultationTarget.id;
+  }
+  return account.id;
+}
+
 function storageKey(type) {
-  const identity = viewMode === "consultation" ? "eleve" : account.role;
-  return "manual_reader_" + identity + "_" + currentDoc + "_" + type;
+  return "manual_reader_" + storageIdentity() +
+    "_" + currentDoc + "_" + type;
 }
 
 function readStorage(type) {
@@ -452,6 +481,10 @@ function readStorage(type) {
 }
 
 function writeStorage(type, data) {
+  if (viewMode === "consultation") {
+    notify("Consultation en lecture seule.");
+    return;
+  }
   localStorage.setItem(storageKey(type), JSON.stringify(data));
 }
 
@@ -459,6 +492,15 @@ function notify(message) {
   $("notice").textContent = message;
   $("notice").style.display = "block";
   setTimeout(() => $("notice").style.display = "none", 2600);
+}
+
+function canOpen(documentName) {
+  return Boolean(account &&
+    account.allowedDocs.includes(documentName));
+}
+
+function getStudentById(id) {
+  return students.find(student => student.id === id) || null;
 }
 
 /* =====================================================
@@ -476,12 +518,15 @@ $("loginForm").addEventListener("submit", event => {
   );
 
   if (!found) {
-    $("errorLogin").textContent = "Identifiant ou mot de passe incorrect.";
+    $("errorLogin").textContent =
+      "Identifiant ou mot de passe incorrect.";
     return;
   }
 
   account = found;
   viewMode = "normal";
+  consultationTarget = null;
+
   $("errorLogin").textContent = "";
   $("loginScreen").classList.add("hidden");
   $("app").classList.remove("hidden");
@@ -490,81 +535,154 @@ $("loginForm").addEventListener("submit", event => {
 });
 
 function showLibrary() {
+  pdfDocument = null;
+  currentDoc = null;
+  viewMode = "normal";
+  consultationTarget = null;
+
   $("readerScreen").style.display = "none";
   $("libraryScreen").classList.remove("hidden");
-  $("backToTeacher").classList.add("hidden");
+  $("backToLibrary").classList.add("hidden");
+  $("consultSelectorBox").classList.add("hidden");
+
+  $("bookLibrary").innerHTML = "";
 
   if (account.role === "prof") {
     $("welcomeTitle").textContent = "Espace Professeur";
     $("welcomeDescription").textContent =
-      "Accédez aux deux manuels et à la consultation de l'espace Élève.";
-    $("teacherBookCard").classList.remove("hidden");
-    $("consultCard").classList.remove("hidden");
+      "Accédez aux manuels et à la consultation des annotations des élèves.";
     $("modeLabel").textContent = "Compte Professeur";
+
+    $("consultSelectorBox").classList.remove("hidden");
+    fillConsultStudentSelect();
   } else {
     $("welcomeTitle").textContent = "Espace Élève";
     $("welcomeDescription").textContent =
       "Bienvenue dans votre espace de lecture.";
-    $("teacherBookCard").classList.add("hidden");
-    $("consultCard").classList.add("hidden");
     $("modeLabel").textContent = "Compte Élève";
   }
+
+  account.allowedDocs.forEach(documentName => {
+    addBookCard(documentName);
+  });
 }
+
+function addBookCard(documentName) {
+  const doc = DOCUMENTS[documentName];
+  if (!doc) return;
+
+  const card = document.createElement("article");
+  card.className = "book-card";
+
+  const icon = document.createElement("div");
+  icon.className = "book-icon";
+  icon.textContent = doc.icon;
+
+  const title = document.createElement("h3");
+  title.textContent = doc.title;
+
+  const description = document.createElement("p");
+  description.textContent = doc.description;
+
+  const button = document.createElement("button");
+  button.className = "primary";
+  button.textContent = "Ouvrir le manuel";
+  button.addEventListener("click", () => openDocument(documentName));
+
+  card.append(icon, title, description, button);
+  $("bookLibrary").appendChild(card);
+}
+
+function fillConsultStudentSelect() {
+  const select = $("consultStudentSelect");
+  select.innerHTML = "";
+
+  students.forEach(student => {
+    const option = document.createElement("option");
+    option.value = student.id;
+    option.textContent = student.name + " (" + student.username + ")";
+    select.appendChild(option);
+  });
+}
+
+$("enterConsultation").addEventListener("click", () => {
+  if (!account || account.role !== "prof") return;
+
+  const target = getStudentById($("consultStudentSelect").value);
+  if (!target) {
+    notify("Aucun élève sélectionné.");
+    return;
+  }
+
+  consultationTarget = target;
+  viewMode = "consultation";
+
+  $("welcomeTitle").textContent =
+    "Consultation — " + target.name;
+  $("welcomeDescription").textContent =
+    "Vous consultez les documents et annotations de cet élève en lecture seule.";
+
+  $("consultSelectorBox").classList.add("hidden");
+  $("bookLibrary").innerHTML = "";
+
+  target.allowedDocs.forEach(documentName => {
+    addBookCard(documentName);
+  });
+
+  $("modeLabel").textContent = "Consultation — " + target.name;
+  $("backToLibrary").classList.remove("hidden");
+  notify("Espace de consultation ouvert.");
+});
+
+$("backToLibrary").addEventListener("click", () => {
+  showLibrary();
+});
 
 $("logoutButton").addEventListener("click", () => {
   account = null;
+  consultationTarget = null;
   pdfDocument = null;
+  viewMode = "normal";
+
   $("app").classList.add("hidden");
   $("loginScreen").classList.remove("hidden");
   $("password").value = "";
   $("username").value = "";
+  $("errorLogin").textContent = "";
 });
 
 $("backLibrary").addEventListener("click", () => {
-  pdfDocument = null;
+  $("notesPanel").classList.add("hidden");
   showLibrary();
-});
-
-$("backToTeacher").addEventListener("click", () => {
-  viewMode = "normal";
-  pdfDocument = null;
-  showLibrary();
-  notify("Retour à l'espace Professeur.");
 });
 
 /* =====================================================
-   ACCÈS AUX MANUELS
+   OUVERTURE DES DOCUMENTS
    ===================================================== */
 
-$("openStudent").addEventListener("click", () => openDocument("student"));
-
-$("openTeacher").addEventListener("click", () => {
-  if (account.role !== "prof") return;
-  openDocument("teacher");
-});
-
-$("startConsultation").addEventListener("click", async () => {
-  if (account.role !== "prof") return;
-
-  viewMode = "consultation";
-  $("modeLabel").textContent = "Consultation — Vue Élève";
-  $("backToTeacher").classList.remove("hidden");
-
-  await openDocument("student");
-});
-
 async function openDocument(documentName) {
-  if (documentName === "teacher" && account.role !== "prof") {
-    notify("Ce manuel est réservé au professeur.");
+  if (!account || !canOpen(documentName)) {
+    notify("Vous n'avez pas accès à ce manuel.");
     return;
+  }
+
+  if (viewMode === "consultation") {
+    if (!consultationTarget ||
+        !consultationTarget.allowedDocs.includes(documentName)) {
+      notify("Ce document n'est pas accessible pour cet élève.");
+      return;
+    }
   }
 
   currentDoc = documentName;
   currentPage = 1;
   zoom = 1;
+  pdfDocument = null;
 
   $("libraryScreen").classList.add("hidden");
   $("readerScreen").style.display = "block";
+  $("backToLibrary").classList.remove("hidden");
+
   $("documentTitle").textContent = DOCUMENTS[currentDoc].title;
   $("readerMessage").classList.remove("hidden");
   $("readerMessage").textContent = "Chargement du manuel…";
@@ -572,12 +690,24 @@ async function openDocument(documentName) {
   $("outlineList").innerHTML =
     '<p class="muted small">Chargement du sommaire…</p>';
 
+  const readOnly = viewMode === "consultation";
+  $("annotationToolbar").classList.toggle("hidden", readOnly);
+
+  $("bookmarkButton").disabled = readOnly;
+  $("showBookmarks").textContent =
+    readOnly ? "📑 Signets de l'élève" : "📑 Mes signets";
+  $("showNotes").textContent =
+    readOnly ? "📝 Notes de l'élève" : "📝 Mes notes";
+
+  setDrawingMode("none");
+
   try {
     const pdfUrl = new URL(DOCUMENTS[currentDoc].url, document.baseURI);
     const response = await fetch(pdfUrl);
 
     if (!response.ok) {
-      throw new Error("Erreur HTTP " + response.status + " : " + pdfUrl);
+      throw new Error("Erreur HTTP " + response.status +
+        " — " + pdfUrl.pathname);
     }
 
     const data = await response.arrayBuffer();
@@ -596,7 +726,8 @@ async function openDocument(documentName) {
     console.error("Erreur de chargement du manuel :", error);
     $("readerMessage").classList.remove("hidden");
     $("readerMessage").textContent =
-      "Impossible de charger le manuel. Détail : " + error.message;
+      "Impossible de charger le manuel. Vérifie le fichier PDF. Détail : " +
+      error.message;
     $("pageContainer").classList.add("hidden");
   }
 }
@@ -606,6 +737,8 @@ async function openDocument(documentName) {
    ===================================================== */
 
 async function loadOutline() {
+  if (!pdfDocument) return;
+
   const outline = await pdfDocument.getOutline();
   const container = $("outlineList");
   container.innerHTML = "";
@@ -622,13 +755,13 @@ async function loadOutline() {
       button.className = "outline-item";
       button.style.paddingLeft = (9 + level * 13) + "px";
       button.textContent = item.title || "Page";
+
       button.addEventListener("click", async () => {
         let destination = item.dest;
 
         if (typeof destination === "string") {
           destination = await pdfDocument.getDestination(destination);
         }
-
         if (!destination) return;
 
         const pageIndex = await pdfDocument.getPageIndex(destination[0]);
@@ -647,20 +780,21 @@ async function loadOutline() {
 }
 
 /* =====================================================
-   AFFICHAGE DES PAGES
+   AFFICHAGE DES PAGES PDF
    ===================================================== */
 
 async function renderPage(pageNumber) {
   if (!pdfDocument) return;
 
-  currentPage = Math.max(1, Math.min(pageNumber, pdfDocument.numPages));
+  currentPage = Math.max(1,
+    Math.min(pageNumber, pdfDocument.numPages));
 
   if (currentRenderTask) {
     try { currentRenderTask.cancel(); } catch {}
   }
 
   const page = await pdfDocument.getPage(currentPage);
-  const viewport = page.getViewport({scale: zoom});
+  const viewport = page.getViewport({scale:zoom});
 
   pdfCanvas.width = Math.floor(viewport.width);
   pdfCanvas.height = Math.floor(viewport.height);
@@ -678,8 +812,8 @@ async function renderPage(pageNumber) {
   $("textLayer").innerHTML = "";
 
   currentRenderTask = page.render({
-    canvasContext: pdfContext,
-    viewport: viewport
+    canvasContext:pdfContext,
+    viewport
   });
 
   try {
@@ -690,11 +824,10 @@ async function renderPage(pageNumber) {
 
   const textContent = await page.getTextContent();
 
-  // Couche de texte PDF.js 4.10.38
   const textLayer = new pdfjsLib.TextLayer({
-    textContentSource: textContent,
-    container: $("textLayer"),
-    viewport: viewport
+    textContentSource:textContent,
+    container:$("textLayer"),
+    viewport
   });
 
   await textLayer.render();
@@ -739,7 +872,7 @@ $("fullscreenButton").addEventListener("click", async () => {
     } else {
       await document.exitFullscreen();
     }
-  } catch (error) {
+  } catch {
     notify("Le plein écran n'est pas disponible.");
   }
 });
@@ -751,11 +884,14 @@ $("fullscreenButton").addEventListener("click", async () => {
 function updateBookmarkButton() {
   const bookmarks = readStorage("bookmarks");
   const exists = bookmarks.some(item => item.page === currentPage);
+
   $("bookmarkButton").textContent =
     exists ? "★ Retirer le signet" : "☆ Ajouter un signet";
 }
 
 $("bookmarkButton").addEventListener("click", () => {
+  if (viewMode === "consultation") return;
+
   let bookmarks = readStorage("bookmarks");
   const existing = bookmarks.findIndex(item => item.page === currentPage);
 
@@ -763,7 +899,10 @@ $("bookmarkButton").addEventListener("click", () => {
     bookmarks.splice(existing, 1);
     notify("Signet retiré.");
   } else {
-    bookmarks.push({page: currentPage, title: "Page " + currentPage});
+    bookmarks.push({
+      page:currentPage,
+      title:"Page " + currentPage
+    });
     notify("Signet ajouté.");
   }
 
@@ -773,7 +912,9 @@ $("bookmarkButton").addEventListener("click", () => {
 
 $("showBookmarks").addEventListener("click", () => {
   const bookmarks = readStorage("bookmarks");
-  $("notesTitle").textContent = "Mes signets";
+  $("notesTitle").textContent =
+    viewMode === "consultation" ? "Signets de l'élève" : "Mes signets";
+
   $("noteInput").classList.add("hidden");
   $("addNoteButton").classList.add("hidden");
   $("notesList").innerHTML = "";
@@ -787,10 +928,12 @@ $("showBookmarks").addEventListener("click", () => {
     button.textContent = "Page " + item.page;
     button.style.width = "100%";
     button.style.marginTop = "8px";
+
     button.addEventListener("click", () => {
       $("notesPanel").classList.add("hidden");
       renderPage(item.page);
     });
+
     $("notesList").appendChild(button);
   });
 
@@ -803,16 +946,30 @@ $("showBookmarks").addEventListener("click", () => {
 
 function showNotes() {
   const notes = readStorage("notes");
-  $("notesTitle").textContent = "Mes notes";
-  $("noteInput").classList.remove("hidden");
-  $("addNoteButton").classList.remove("hidden");
+  const readOnly = viewMode === "consultation";
+
+  $("notesTitle").textContent =
+    readOnly ? "Notes de l'élève" : "Mes notes";
+
+  $("noteInput").classList.toggle("hidden", readOnly);
+  $("addNoteButton").classList.toggle("hidden", readOnly);
   $("notesList").innerHTML = "";
 
-  if (!notes.length) {
-    $("notesList").textContent = "Aucune note enregistrée.";
+  if (readOnly) {
+    const info = document.createElement("div");
+    info.className = "readonly-info";
+    info.textContent =
+      "Consultation en lecture seule : les notes de l'élève ne peuvent pas être modifiées ici.";
+    $("notesList").appendChild(info);
   }
 
-  notes.forEach((note, index) => {
+  if (!notes.length) {
+    const empty = document.createElement("p");
+    empty.textContent = "Aucune note enregistrée.";
+    $("notesList").appendChild(empty);
+  }
+
+  notes.forEach(note => {
     const item = document.createElement("div");
     item.className = "note-item";
 
@@ -829,18 +986,28 @@ function showNotes() {
       renderPage(note.page);
     });
 
-    const remove = document.createElement("button");
-    remove.textContent = "Supprimer";
-    remove.className = "danger";
-    remove.style.marginLeft = "6px";
-    remove.addEventListener("click", () => {
-      const updated = readStorage("notes");
-      updated.splice(index, 1);
-      writeStorage("notes", updated);
-      showNotes();
-    });
+    actions.appendChild(go);
 
-    actions.append(go, remove);
+    if (!readOnly) {
+      const remove = document.createElement("button");
+      remove.textContent = "Supprimer";
+      remove.className = "danger";
+      remove.style.marginLeft = "6px";
+
+      remove.addEventListener("click", () => {
+        const updated = readStorage("notes");
+        const index = updated.findIndex(n =>
+          n.date === note.date && n.page === note.page &&
+          n.text === note.text
+        );
+        if (index >= 0) updated.splice(index, 1);
+        writeStorage("notes", updated);
+        showNotes();
+      });
+
+      actions.appendChild(remove);
+    }
+
     item.append(text, actions);
     $("notesList").appendChild(item);
   });
@@ -850,11 +1017,14 @@ function showNotes() {
 
 $("showNotes").addEventListener("click", showNotes);
 $("saveNoteButton").addEventListener("click", showNotes);
+
 $("closeNotes").addEventListener("click", () => {
   $("notesPanel").classList.add("hidden");
 });
 
 $("addNoteButton").addEventListener("click", () => {
+  if (viewMode === "consultation") return;
+
   const text = $("noteInput").value.trim();
   if (!text) {
     notify("Écris d'abord une note.");
@@ -862,9 +1032,13 @@ $("addNoteButton").addEventListener("click", () => {
   }
 
   const notes = readStorage("notes");
-  notes.push({page: currentPage, text, date: new Date().toISOString()});
-  writeStorage("notes", notes);
+  notes.push({
+    page:currentPage,
+    text,
+    date:new Date().toISOString()
+  });
 
+  writeStorage("notes", notes);
   $("noteInput").value = "";
   showNotes();
   notify("Note enregistrée.");
@@ -875,6 +1049,13 @@ $("addNoteButton").addEventListener("click", () => {
    ===================================================== */
 
 function setDrawingMode(mode) {
+  if (viewMode === "consultation") {
+    drawingEnabled = false;
+    eraserEnabled = false;
+    drawCanvas.style.pointerEvents = "none";
+    return;
+  }
+
   drawingEnabled = mode === "draw";
   eraserEnabled = mode === "erase";
 
@@ -882,7 +1063,6 @@ function setDrawingMode(mode) {
     drawingEnabled || eraserEnabled ? "auto" : "none";
 
   drawCanvas.classList.toggle("eraser", eraserEnabled);
-
   $("drawButton").classList.toggle("primary", drawingEnabled);
   $("eraserButton").classList.toggle("primary", eraserEnabled);
 
@@ -901,25 +1081,24 @@ $("eraserButton").addEventListener("click", () => {
 function pointerPosition(event) {
   const rect = drawCanvas.getBoundingClientRect();
   return {
-    x: (event.clientX - rect.left) * drawCanvas.width / rect.width,
-    y: (event.clientY - rect.top) * drawCanvas.height / rect.height
+    x:(event.clientX - rect.left) * drawCanvas.width / rect.width,
+    y:(event.clientY - rect.top) * drawCanvas.height / rect.height
   };
 }
 
 drawCanvas.addEventListener("pointerdown", event => {
+  if (viewMode === "consultation") return;
   if (!drawingEnabled && !eraserEnabled) return;
 
   isDrawing = true;
   lastPoint = pointerPosition(event);
   drawCanvas.setPointerCapture(event.pointerId);
 
-  if (eraserEnabled) {
-    eraseAt(lastPoint);
-  }
+  if (eraserEnabled) eraseAt(lastPoint);
 });
 
 drawCanvas.addEventListener("pointermove", event => {
-  if (!isDrawing) return;
+  if (!isDrawing || viewMode === "consultation") return;
 
   const point = pointerPosition(event);
 
@@ -941,6 +1120,7 @@ drawCanvas.addEventListener("pointermove", event => {
 });
 
 function eraseAt(point) {
+  if (viewMode === "consultation") return;
   drawContext.clearRect(point.x - 16, point.y - 16, 32, 32);
   saveDrawing();
 }
@@ -961,6 +1141,8 @@ function drawingKey() {
 }
 
 function saveDrawing() {
+  if (viewMode === "consultation") return;
+
   try {
     localStorage.setItem(drawingKey(), drawCanvas.toDataURL("image/png"));
   } catch (error) {
@@ -977,12 +1159,15 @@ function loadDrawing() {
   const image = new Image();
   image.onload = () => {
     drawContext.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
-    drawContext.drawImage(image, 0, 0, drawCanvas.width, drawCanvas.height);
+    drawContext.drawImage(image, 0, 0,
+      drawCanvas.width, drawCanvas.height);
   };
   image.src = saved;
 }
 
 $("clearDrawingButton").addEventListener("click", () => {
+  if (viewMode === "consultation") return;
+
   drawContext.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
   localStorage.removeItem(drawingKey());
   notify("Traits effacés sur cette page.");
@@ -994,16 +1179,17 @@ $("clearDrawingButton").addEventListener("click", () => {
 
 $("exportButton").addEventListener("click", () => {
   const data = {
-    manuel: DOCUMENTS[currentDoc].title,
-    compte: viewMode === "consultation" ? "Vue Élève" : account.role,
-    notes: readStorage("notes"),
-    signets: readStorage("bookmarks"),
-    dateExport: new Date().toISOString()
+    manuel:DOCUMENTS[currentDoc].title,
+    compte:storageIdentity(),
+    mode:viewMode,
+    notes:readStorage("notes"),
+    signets:readStorage("bookmarks"),
+    dateExport:new Date().toISOString()
   };
 
   const blob = new Blob(
     [JSON.stringify(data, null, 2)],
-    {type: "application/json"}
+    {type:"application/json"}
   );
 
   const url = URL.createObjectURL(blob);
@@ -1012,6 +1198,7 @@ $("exportButton").addEventListener("click", () => {
   link.download = "annotations-manuel.json";
   link.click();
   URL.revokeObjectURL(url);
+
   notify("Export téléchargé.");
 });
 
